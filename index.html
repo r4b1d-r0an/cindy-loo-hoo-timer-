@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claudy-Poo's Study Timer ♡</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Georgia, "Times New Roman", serif;
+    color: #9d4261;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,.8), transparent 25%),
+        linear-gradient(135deg, #ffd9df, #fff7e8, #ffcbd7);
+}
+
+/* little sparkle pattern */
+body::before {
+    content: "✦  ♡  ✧  ♡  ✦  ♡  ✧  ♡  ✦  ♡  ✧";
+    position: fixed;
+    top: 5px;
+    width: 100%;
+    text-align: center;
+    color: white;
+    font-size: 20px;
+    letter-spacing: 15px;
+    opacity: .8;
+    pointer-events: none;
+}
+
+.page {
+    width: min(950px, 100%);
+    margin: auto;
+    padding: 35px 20px 50px;
+}
+
+/* ========================
+   HEADER
+======================== */
+
+.header {
+    text-align: center;
+    padding: 25px 10px;
+}
+
+.bow {
+    font-size: 55px;
+}
+
+h1 {
+    margin: 5px 0;
+    color: #c84f72;
+    font-size: clamp(38px, 7vw, 76px);
+    font-weight: normal;
+    text-shadow:
+        2px 2px white,
+        0 0 10px rgba(255,255,255,.9);
+}
+
+.smart {
+    font-family: cursive;
+    font-size: 1.25em;
+    color: #e27996;
+}
+
+.claudy {
+    font-family: cursive;
+    font-size: clamp(32px, 6vw, 65px);
+    color: #c9456c;
+}
+
+.subtitle {
+    margin-top: 10px;
+    font-size: 20px;
+    font-style: italic;
+}
+
+/* ========================
+   CINDY SECTION
+======================== */
+
+.cindy-section {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 25px;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.cindy-frame {
+    position: relative;
+    border: 8px solid #f6adc0;
+    outline: 3px dashed white;
+    outline-offset: -14px;
+    border-radius: 35px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(155,70,100,.25);
+    background: white;
+}
+
+.cindy-frame img {
+    width: 100%;
+    display: block;
+}
+
+.checklist {
+    background: #fff5eb;
+    border: 4px solid #efabc0;
+    border-radius: 25px;
+    padding: 25px;
+    box-shadow: 0 7px 15px rgba(130,50,80,.2);
+}
+
+.checklist h2 {
+    text-align: center;
+    font-family: cursive;
+    font-size: 30px;
+    margin-top: 0;
+}
+
+.checklist p {
+    font-family: cursive;
+    font-size: 22px;
+    margin: 12px 0;
+}
+
+.tick {
+    color: #e04c79;
+}
+
+/* ========================
+   TIMER
+======================== */
+
+.timer-card {
+    position: relative;
+    background: rgba(255,245,239,.96);
+    border: 5px solid #eea6bb;
+    border-radius: 35px;
+    padding: 30px;
+    text-align: center;
+
+    box-shadow:
+        0 10px 25px rgba(150,70,100,.2),
+        inset 0 0 25px rgba(255,180,200,.3);
+}
+
+.timer-card::before {
+    content: "🎀";
+    position: absolute;
+    top: -36px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 55px;
+}
+
+.timer-title {
+    display: inline-block;
+    background: #f6c1cf;
+    padding: 8px 30px;
+    border-radius: 20px;
+    letter-spacing: 2px;
+    font-size: 20px;
+}
+
+#timer {
+    margin: 20px 0 5px;
+    font-family: "Courier New", monospace;
+    font-size: clamp(55px, 11vw, 100px);
+    font-weight: bold;
+    color: #d84e75;
+    text-shadow: 2px 2px white;
+    font-variant-numeric: tabular-nums;
+}
+
+.time-labels {
+    display: flex;
+    justify-content: space-around;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    color: #ca5474;
+}
+
+.divider {
+    margin: 22px 0;
+    border-top: 2px solid #e9a4b7;
+}
+
+.total-title {
+    letter-spacing: 3px;
+    font-size: 19px;
+}
+
+#total {
+    margin-top: 8px;
+    font-family: "Courier New", monospace;
+    font-size: clamp(38px, 7vw, 65px);
+    color: #8c634b;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ========================
+   BUTTONS
+======================== */
+
+.buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 15px;
+    margin-top: 22px;
+}
+
+button {
+    min-height: 75px;
+    border: 4px solid white;
+    outline: 2px solid #e9a0b5;
+    border-radius: 18px;
+    font-family: Georgia, serif;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 5px 10px rgba(120,50,70,.2);
+    transition: .15s;
+}
+
+button:hover {
+    transform: scale(1.04);
+}
+
+#start {
+    background: #e77e9b;
+    color: white;
+}
+
+#pause {
+    background: #fff2df;
+    color: #c35475;
+}
+
+#reset {
+    background: #df7895;
+    color: white;
+}
+
+/* ========================
+   MESSAGE BOX
+======================== */
+
+#status {
+    margin: 25px auto 0;
+    background: #fff7e9;
+    border: 3px solid #efb4c4;
+    border-radius: 20px;
+    padding: 18px;
+    max-width: 700px;
+    text-align: center;
+    font-size: 21px;
+    font-style: italic;
+}
+
+/* ========================
+   BOTTOM MESSAGE
+======================== */
+
+.bottom-message {
+    margin-top: 25px;
+    background: #f6b7c8;
+    color: #a13f60;
+    border: 4px solid white;
+    outline: 2px solid #e79bb0;
+    border-radius: 25px;
+    text-align: center;
+    padding: 17px;
+    font-size: clamp(20px, 4vw, 31px);
+    letter-spacing: 2px;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 20px;
+    font-style: italic;
+}
+
+/* ========================
+   GIANT MOTIVATION POPUP
+======================== */
+
+#popup {
+    position: fixed;
+    z-index: 1000;
+    top: 50%;
+    left: 50%;
+    width: 90%;
+    transform: translate(-50%, -50%) scale(.5);
+
+    text-align: center;
+    font-family: cursive;
+    font-size: clamp(42px, 8vw, 90px);
+
+    color: #d94c78;
+
+    text-shadow:
+        3px 3px white,
+        -2px -2px white,
+        0 0 20px #ff9cbd;
+
+    opacity: 0;
+    pointer-events: none;
+}
+
+#popup.show {
+    animation: popup 3s ease-in-out;
+}
+
+@keyframes popup {
+    0% {
+        opacity: 0;
+        transform: translate(-50%,-50%) scale(.4);
+    }
+
+    15% {
+        opacity: 1;
+        transform: translate(-50%,-50%) scale(1.1) rotate(-2deg);
+    }
+
+    25% {
+        transform: translate(-50%,-50%) scale(1) rotate(2deg);
+    }
+
+    80% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%,-50%) scale(1.3);
+    }
+}
+
+#pinkFlash {
+    position: fixed;
+    inset: 0;
+    background: rgba(255,170,200,.45);
+    opacity: 0;
+    z-index: 999;
+    pointer-events: none;
+}
+
+#pinkFlash.show {
+    animation: pinkflash .7s;
+}
+
+@keyframes pinkflash {
+    0% { opacity:0; }
+    30% { opacity:1; }
+    100% { opacity:0; }
+}
+
+/* ========================
+   PHONE
+======================== */
+
+@media(max-width:700px) {
+
+    .cindy-section {
+        grid-template-columns: 1fr;
+    }
+
+    .cindy-frame {
+        max-width: 450px;
+        margin: auto;
+    }
+
+    .buttons {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="pinkFlash"></div>
+<div id="popup"></div>
+
+<div class="page">
+
+    <header class="header">
+
+        <div class="bow">🎀</div>
+
+        <h1>
+            You need to <b>work hard</b><br>
+            to become as <span class="smart">smart</span> as
+        </h1>
+
+        <div class="claudy">
+            Cindy Lou Who, Claudy-Poo! ♡
+        </div>
+
+        <div class="subtitle">
+            ✦ studying today = a smarter tomorrow ✦
+        </div>
+
+    </header>
+
+
+    <section class="cindy-section">
+
+        <div class="cindy-frame">
+            <img src="cindy.jpg" alt="Cindy Lou Who">
+        </div>
+
+
+        <div class="checklist">
+
+            <h2>Things smart girls do: 🎀</h2>
+
+            <p><span class="tick">♥</span> Focus</p>
+            <p><span class="tick">♥</span> Discipline</p>
+            <p><span class="tick">♥</span> Persistence</p>
+            <p><span class="tick">♥</span> Kindness</p>
+            <p><span class="tick">♡</span> Excuses</p>
+
+        </div>
+
+    </section>
+
+
+    <section class="timer-card">
+
+        <div class="timer-title">
+            CURRENT STUDY SESSION
+        </div>
+
+        <div id="timer">
+            00:00:00
+        </div>
+
+        <div class="time-labels">
+            <span>HOURS</span>
+            <span>MINUTES</span>
+            <span>SECONDS</span>
+        </div>
+
+
+        <div class="divider"></div>
+
+
+        <div class="total-title">
+            ✨ TOTAL TIME STUDIED ✨
+        </div>
+
+        <div id="total">
+            00:00:00
+        </div>
+
+
+        <div class="buttons">
+
+            <button id="start">
+                🎀 START<br>STUDYING
+            </button>
+
+            <button id="pause">
+                ♡ PAUSE
+            </button>
+
+            <button id="reset">
+                ✨ RESET<br>SESSION
+            </button>
+
+        </div>
+
+
+        <div id="status">
+            Every page you study today makes Cindy Lou Who proud, Claudy-Poo! ♡
+        </div>
+
+    </section>
+
+
+    <div class="bottom-message">
+        ♡ BELIEVE IN YOURSELF, CLAUDY-POO! ♡
+    </div>
+
+    <div class="footer">
+        🎀 Cindy believes in you, Claudy-Poo! 🎀
+    </div>
+
+</div>
+
+
+<script>
+
+/* ====================================
+   PERMANENT TOTAL STUDY TIME
+==================================== */
+
+let totalSeconds =
+    Number(localStorage.getItem("claudyTotalStudyTime")) || 0;
+
+let sessionSeconds = 0;
+let running = false;
+
+let startTimestamp = 0;
+let sessionAtStart = 0;
+
+
+/* ====================================
+   MESSAGES
+==================================== */
+
+const messages = [
+
+    "You need to work hard to become as smart as Cindy Lou Who, Claudy-Poo! ♡",
+
+    "Keep going, Claudy-Poo! Cindy believes in you! 🎀",
+
+    "Another page, Claudy-Poo! ♡",
+
+    "Smart girls finish their revision, Claudy-Poo! ✨",
+
+    "Cindy Lou Who would keep going, Claudy-Poo! 🎀",
+
+    "Focus, Claudy-Poo! You can do this! ♡",
+
+    "Every minute counts, Claudy-Poo! ✨",
+
+    "Books before breaks, Claudy-Poo! 🎀",
+
+    "You're getting smarter, Claudy-Poo! ♡",
+
+    "No giving up now, Claudy-Poo! ✨",
+
+    "Make Cindy proud, Claudy-Poo! 🎀",
+
+    "One more page, Claudy-Poo! ♡",
+
+    "Your future clever self says thank you, Claudy-Poo! ✨",
+
+    "Study now, sparkle later, Claudy-Poo! 🎀",
+
+    "Cindy Lou Who expects academic excellence, Claudy-Poo! ♡"
+
+];
+
+
+/* ====================================
+   FORMAT TIME
+==================================== */
+
+function formatTime(seconds) {
+
+    seconds = Math.floor(seconds);
+
+    const hours =
+        Math.floor(seconds / 3600);
+
+    const minutes =
+        Math.floor((seconds % 3600) / 60);
+
+    const secs =
+        seconds % 60;
+
+    return (
+        String(hours).padStart(2, "0")
+        + ":" +
+        String(minutes).padStart(2, "0")
+        + ":" +
+        String(secs).padStart(2, "0")
+    );
+}
+
+
+/* ====================================
+   DISPLAY
+==================================== */
+
+function updateDisplay() {
+
+    document.getElementById("timer").textContent =
+        formatTime(sessionSeconds);
+
+    document.getElementById("total").textContent =
+        formatTime(totalSeconds + sessionSeconds);
+}
+
+
+/* ====================================
+   TIMER
+==================================== */
+
+function updateTimer() {
+
+    if (!running) return;
+
+    const elapsed =
+        Math.floor(
+            (Date.now() - startTimestamp) / 1000
+        );
+
+    sessionSeconds =
+        sessionAtStart + elapsed;
+
+    updateDisplay();
+}
+
+setInterval(updateTimer, 250);
+
+
+/* ====================================
+   START
+==================================== */
+
+document.getElementById("start")
+.addEventListener("click", function() {
+
+    if (running) return;
+
+    running = true;
+
+    startTimestamp = Date.now();
+
+    sessionAtStart = sessionSeconds;
+
+    document.getElementById("status").textContent =
+        "Cindy Lou Who is watching you study, Claudy-Poo! 🎀";
+
+    showMessage(
+        "GET SMART, CLAUDY-POO! ♡"
+    );
+
+});
+
+
+/* ====================================
+   PAUSE
+==================================== */
+
+document.getElementById("pause")
+.addEventListener("click", function() {
+
+    if (!running) return;
+
+    updateTimer();
+
+    running = false;
+
+    totalSeconds += sessionSeconds;
+
+    localStorage.setItem(
+        "claudyTotalStudyTime",
+        totalSeconds
+    );
+
+    sessionSeconds = 0;
+    sessionAtStart = 0;
+
+    document.getElementById("status").textContent =
+        "A little pause, Claudy-Poo... but Cindy expects you back! ♡";
+
+    showMessage(
+        "COME BACK SOON, CLAUDY-POO! 🎀"
+    );
+
+    updateDisplay();
+
+});
+
+
+/* ====================================
+   RESET SESSION
+
+   DOES NOT RESET TOTAL STUDY TIME
+==================================== */
+
+document.getElementById("reset")
+.addEventListener("click", function() {
+
+    if (running) {
+
+        updateTimer();
+
+        totalSeconds += sessionSeconds;
+
+        localStorage.setItem(
+            "claudyTotalStudyTime",
+            totalSeconds
+        );
+    }
+
+    running = false;
+
+    sessionSeconds = 0;
+    sessionAtStart = 0;
+
+    document.getElementById("status").textContent =
+        "Fresh session, Claudy-Poo! Let's get clever! 🎀";
+
+    showMessage(
+        "NEW SESSION, CLAUDY-POO! ♡"
+    );
+
+    updateDisplay();
+
+});
+
+
+/* ====================================
+   POPUP MESSAGES
+==================================== */
+
+function randomMessage() {
+
+    const message =
+        messages[
+            Math.floor(
+                Math.random() * messages.length
+            )
+        ];
+
+    showMessage(message);
+}
+
+
+function showMessage(text) {
+
+    const popup =
+        document.getElementById("popup");
+
+    const flash =
+        document.getElementById("pinkFlash");
+
+    popup.textContent = text;
+
+    popup.classList.remove("show");
+    flash.classList.remove("show");
+
+    void popup.offsetWidth;
+
+    popup.classList.add("show");
+    flash.classList.add("show");
+
+    setTimeout(function() {
+
+        popup.classList.remove("show");
+        flash.classList.remove("show");
+
+    }, 3000);
+
+}
+
+
+/* ====================================
+   RANDOM MOTIVATION
+
+   roughly every 45–90 seconds
+==================================== */
+
+function scheduleMessage() {
+
+    const delay =
+        45000 + Math.random() * 45000;
+
+    setTimeout(function() {
+
+        if (running) {
+            randomMessage();
+        }
+
+        scheduleMessage();
+
+    }, delay);
+}
+
+scheduleMessage();
+
+
+/* ====================================
+   SAVE IF PAGE CLOSES
+==================================== */
+
+window.addEventListener(
+    "beforeunload",
+    function() {
+
+        if (running) {
+
+            updateTimer();
+
+            totalSeconds += sessionSeconds;
+
+            localStorage.setItem(
+                "claudyTotalStudyTime",
+                totalSeconds
+            );
+        }
+    }
+);
+
+
+updateDisplay();
+
+</script>
+
+</body>
+</html>
